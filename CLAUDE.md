@@ -54,7 +54,7 @@ On Team and Enterprise plans an owner may need to switch on Cowork, cloud sessio
 - **Android:** open the link in Chrome, ⋮ → Add to Home screen.
 
 ## 8. Finish
-Send them the link, say when it refreshes, and list anything you couldn't do (a connector they didn't sign in to, approval settings). Mention that they can tick an email off when it's handled (it folds into Done, and stays done on every device), that tapping an email lets them move it to where it belongs, which the next runs learn from (the Data tab counts their corrections per week), and that tapping the clock shows the view, where they can pick a sheep up, swing it and toss it.
+Send them the link, say when it refreshes, and list anything you couldn't do (a connector they didn't sign in to, approval settings). Mention that they can tick an email off when it's handled (it folds into Done, and stays done on every device), that tapping an email lets them move it to where it belongs, which the next runs learn from (the Data tab counts their corrections per week), and that the sheep button in the top right corner (or the clock) shows the view, where they can pick a sheep up, swing it and toss it.
 
 ## Ground rules
 - Mail and calendars stay read-only. The task's only writes are the three documents in the page's own database; the page itself writes only `brief/done` and `brief/feedback`.

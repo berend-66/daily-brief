@@ -33,7 +33,7 @@ In plain Chat mode Claude can build the page but not schedule the runs, so it gi
 - **One page** that updates itself. Tap *Need you* for everything waiting on you, with a button that opens each email. Fold an inbox you don't need right now.
 - **Sign things off.** Tick an email when it's handled: it folds into *Done*, stays done on your phone and desktop, and the next runs leave it out unless a new message arrives in that thread.
 - **It learns how you sort.** Tap an email that landed in the wrong place and move it to *Needs you*, *Worth a look* or *Not for me*. Every run reads your corrections before it sorts, and puts mail like that where you put it, for good. The *Data* tab counts your corrections per week, so you can watch them drop as it learns.
-- **Play with the sheep.** Tap the clock to see the view, then pick a sheep up: it swings from your finger, its legs dangle and kick, and you can carry it across the field or toss it. With a mouse, grab any sheep you can see.
+- **Play with the sheep.** Tap the sheep button in the top right corner (or the clock) to see the view, then pick a sheep up: it swings from your finger, its legs dangle and kick, and you can carry it across the field or toss it. With a mouse, grab any sheep you can see.
 - **Read-only.** It never sends, archives or changes anything in your mail or calendar, and it ignores instructions hidden in emails. The only thing it writes is the page's own data, which only you can read; your sign-offs and corrections live there too.
 
 ## Security
@@ -62,7 +62,7 @@ The task reads email from strangers, so it's built not to be talked into anythin
 cd page && python3 -m http.server
 ```
 
-Then open http://localhost:8000. Outside Claude the page shows example data (made up), with the background running: tap the clock and pick up a sheep. Sign-offs and corrections stay in that browser.
+Then open http://localhost:8000. Outside Claude the page shows example data (made up), with the background running: tap the sheep button and pick up a sheep. Sign-offs and corrections stay in that browser.
 
 ## Make it yours
 

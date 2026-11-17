@@ -193,7 +193,13 @@ html.sheep-grab,html.sheep-grab *{cursor:grabbing!important}
 .wrap{max-width:620px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 26px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 124px) calc(env(safe-area-inset-left) + 16px)}
 
 /* Hero: date, live clock, greeting */
-.hero-h{text-shadow:var(--hero-shadow);margin-bottom:22px}
+.hero-h{position:relative;text-shadow:var(--hero-shadow);margin-bottom:22px}
+/* the view button: hides the brief so you can see the view and pick a sheep up; an × brings the brief back */
+.vbtn{position:absolute;top:-10px;right:0;width:40px;height:40px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--label);cursor:pointer;text-shadow:none;-webkit-tap-highlight-color:transparent;
+  background:linear-gradient(150deg,var(--g-a),var(--g-b));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 1px var(--g-edge),inset 0 1px 0 var(--g-hi);transition:transform .18s var(--ease)}
+.vbtn:active{transform:scale(.9)}
+.vbtn svg.i{width:26px;height:26px;stroke-width:1.6}
+.vbtn:focus-visible{outline:2px solid var(--label);outline-offset:3px}
 /* when the brief last refreshed, and when it refreshes next; amber when a run was missed */
 .upd{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 12px 6px 10px;border-radius:999px;font:600 13.5px/1.2 var(--font);letter-spacing:-.01em;color:var(--label);text-shadow:none;
   background:linear-gradient(150deg,var(--g-a),var(--g-b));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 1px var(--g-edge),inset 0 1px 0 var(--g-hi)}
@@ -1331,6 +1337,7 @@ const ICONS={
   warn:'<path d="M12 4.5L21 19.5H3z"/><path d="M12 10v4M12 16.8v.1"/>',
   chev:'<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
   close:'<path d="M7 7l10 10M17 7L7 17"/>',
+  sheep:'<path d="M5 14.5h9a3 3 0 0 0 .5-5.9 3 3 0 0 0-5-1.8 3 3 0 0 0-4.6 2.2A2.75 2.75 0 0 0 5 14.5z"/><ellipse cx="18.4" cy="9.7" rx="2.2" ry="2.7"/><path d="M16.9 7.6l-1.6-.9M7.5 14.5v4M12 14.5v4"/>',
   right:'<path d="M9.5 6.5l5.5 5.5-5.5 5.5"/>'
 };
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
@@ -1406,6 +1413,9 @@ const calm=t=>`<div class="card"><div class="row calm"><span class="tile">${svg(
 const empty=t=>`<div class="card"><div class="empty">${esc(t)}</div></div>`;
 const skelRows=n=>`<div class="card">${Array.from({length:n},()=>`<div class="row"><span class="tile ph"></span><div><span class="skel w80"></span><span class="skel w40"></span></div><span></span></div>`).join('')}</div>`;
 
+// a sheep on the button when the view has sheep to pick up; an eye for the ink landscapes or a photo without sheep
+const VIEW_ICON=(()=>{const c=window.BRIEF_CONFIG||{};return (window.__BG_SET_OVERRIDE||c.background||'photos')==='photos'&&(c.scene||{}).sheep!==false?'sheep':'eye'})();
+const viewBtn=()=>`<button class="vbtn" type="button" aria-pressed="${viewing}" aria-label="${viewing?'Back to the brief':'Show the view'}" title="${viewing?'Back to the brief':'Show the view'}">${svg(viewing?'close':VIEW_ICON)}</button>`;
 function hero(g,c,today,nowMin,now,nowHM){
   const h=+fHour.format(now);
   const greet=h>=5&&h<12?'Good morning':h>=12&&h<18?'Good afternoon':'Good evening';
@@ -1417,7 +1427,7 @@ function hero(g,c,today,nowMin,now,nowHM){
   if(parts.length)parts[0].t=parts[0].t.charAt(0).toUpperCase()+parts[0].t.slice(1);
   const s=parts.length?parts.map(p=>p.open?`<button class="sum-link" data-open="needs">${esc(p.t)}</button>`:esc(p.t)).join(' · ')
     :esc(ready?'Your brief fills in after the morning refresh':'Loading your day…');
-  return `<header class="hero-h"><div class="eyebrow">${esc(fLong.format(now))} · Week ${isoWeek(today)}</div>
+  return `<header class="hero-h">${viewBtn()}<div class="eyebrow">${esc(fLong.format(now))} · Week ${isoWeek(today)}</div>
     <time class="clock" role="button" tabindex="0" aria-pressed="${viewing}" title="${viewing?'Back to the brief':'Show the view'}" datetime="${esc(today)}T${esc(nowHM)}">${esc(nowHM)}</time>
     <h1>${greet}</h1><p class="summary">${s}</p>${updatedLine(now)}</header>`;
 }
@@ -1849,8 +1859,9 @@ main.addEventListener('click',e=>{
     collapsed[k]=cl;try{localStorage.setItem('brief-collapsed',JSON.stringify(collapsed))}catch(err){}
     sec.classList.toggle('closed',cl);t.setAttribute('aria-expanded',String(!cl));lastHTML='';}
 });
-function setViewing(v){viewing=v;document.body.classList.toggle('viewing',v);const c=main.querySelector('.clock');if(c){c.setAttribute('aria-pressed',String(v));c.title=v?'Back to the brief':'Show the view'}}
-main.addEventListener('click',e=>{if(e.target.closest('.clock'))setViewing(!viewing)});
+function setViewing(v){viewing=v;document.body.classList.toggle('viewing',v);const c=main.querySelector('.clock');if(c){c.setAttribute('aria-pressed',String(v));c.title=v?'Back to the brief':'Show the view'}
+  const b=main.querySelector('.vbtn'),l=v?'Back to the brief':'Show the view';if(b){b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',l);b.title=l;b.innerHTML=svg(v?'close':VIEW_ICON)}}   // in place, so keyboard focus stays on it
+main.addEventListener('click',e=>{if(e.target.closest('.clock,.vbtn'))setViewing(!viewing)});
 main.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.clock')){e.preventDefault();setViewing(!viewing)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sheetOpen){closeSheet();return}if(viewing)setViewing(false)});
 function lcTip(col){
