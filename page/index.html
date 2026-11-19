@@ -200,6 +200,15 @@ html.sheep-grab,html.sheep-grab *{cursor:grabbing!important}
 .vbtn:active{transform:scale(.9)}
 .vbtn svg.i{width:26px;height:26px;stroke-width:1.6}
 .vbtn:focus-visible{outline:2px solid var(--label);outline-offset:3px}
+/* Undo: after a move or a tick, a bar above the tab bar takes it back */
+.toast{position:fixed;z-index:70;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,12px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 32px);padding:6px 6px 6px 16px;border-radius:999px;
+  font:600 14.5px/1.2 var(--font);letter-spacing:-.01em;color:var(--label);white-space:nowrap;background:linear-gradient(150deg,var(--g-a),var(--g-b));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
+  box-shadow:inset 0 0 0 1px var(--g-edge),inset 0 1px 0 var(--g-hi),0 10px 30px rgba(0,0,0,.22);transition:opacity .22s var(--ease),transform .22s var(--ease),visibility 0s .22s}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0);transition:opacity .22s var(--ease),transform .22s var(--ease)}
+.toast span{overflow:hidden;text-overflow:ellipsis}
+.toast button{appearance:none;border:0;background:none;font:inherit;font-weight:700;color:var(--label);padding:8px 12px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.toast button:active{background:rgba(255,255,255,.12)}
+@media (min-width:900px){.toast{bottom:28px}}
 /* when the brief last refreshed, and when it refreshes next; amber when a run was missed */
 .upd{display:inline-flex;align-items:center;gap:7px;margin-top:12px;padding:6px 12px 6px 10px;border-radius:999px;font:600 13.5px/1.2 var(--font);letter-spacing:-.01em;color:var(--label);text-shadow:none;
   background:linear-gradient(150deg,var(--g-a),var(--g-b));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 1px var(--g-edge),inset 0 1px 0 var(--g-hi)}
@@ -1308,6 +1317,7 @@ window.LIVING = {scene: scene, get fps(){ return fps; }, get running(){ return !
 <div class="edge b" aria-hidden="true"></div>
 <h2 class="sr" id="sr">Daily brief</h2>
 <main class="wrap" id="main" role="tabpanel" aria-labelledby="tab-overview"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Undo</button></div>
 <div class="sheet-wrap" id="sheet" hidden>
   <div class="sheet-scrim" data-close></div>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
@@ -1584,14 +1594,16 @@ function mailRow(x,kind,account,src,doc){
   const u=safeUrl(x.url);const sub=x.action||x.why;
   const tick=`<button class="tick${kind==='need'?' need':''}" data-k="${k}" data-s="${src}" aria-pressed="${d}" aria-label="${d?'Mark as not done':'Mark as done'}: ${t}">${svg('check')}</button>`;
   const open=u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener noreferrer" aria-label="Open in ${esc(account||'mail')}: ${t}">Open${svg('arrow')}</a>`:'<span></span>';
-  const mv=movedTo(k),shown=mv||where(doc,x),op=k===fbOpen;
+  const skipped=!!(fb[k]&&fb[k].to==='skip');                  // Not for me: under Done, but still movable, so a slip can be put right
+  const mv=movedTo(k),shown=skipped?'skip':(mv||where(doc,x)),op=k===fbOpen;
   const panel=`<div class="fb"${op?'':' inert'}><div><div class="fb-h">In the wrong place? Move it, and the brief learns.</div><div class="seg" role="group" aria-label="Move this email">${
     [['needYou','Needs you'],['worthLook','Worth a look'],['skip','Not for me']].map(([b,l])=>`<button type="button" data-mv="${b}" aria-pressed="${b===shown}">${l}</button>`).join('')}</div></div></div>`;
-  if(d)return `<div class="row done" data-row="${k}">${tick}<div><div class="r-title">${t}</div>${(meta||x.source)?`<div class="r-meta">${x.source?`<span>${esc(x.source)}</span>`:''}${meta?`<span>${meta}</span>`:''}</div>`:''}</div>${open}</div>`;
-  return `<div class="row mv${op?' fb-open':''}" data-row="${k}" data-s="${src}">${tick}<div>
-    <div class="r-title">${t}</div>${sub?`<div class="r-sub">${esc(sub)}</div>`:''}
-    ${x.deadline?`<div class="deadline">${svg('clock')}<span>${esc(x.deadline)}</span></div>`:''}
-    ${(meta||x.source||mv)?`<div class="r-meta">${x.source?`<span class="badge">${esc(x.source)}</span>`:''}${meta?`<span>${meta}</span>`:''}${mv?'<span class="mvd">Moved by you</span>':''}</div>`:''}</div>
+  if(d&&!skipped)return `<div class="row done" data-row="${k}">${tick}<div><div class="r-title">${t}</div>${(meta||x.source)?`<div class="r-meta">${x.source?`<span>${esc(x.source)}</span>`:''}${meta?`<span>${meta}</span>`:''}</div>`:''}</div>${open}</div>`;
+  const tag=skipped?'<span class="mvd">Not for me</span>':mv?'<span class="mvd">Moved by you</span>':'';
+  return `<div class="row mv${d?' done':''}${op?' fb-open':''}" data-row="${k}" data-s="${src}">${tick}<div>
+    <div class="r-title">${t}</div>${sub&&!d?`<div class="r-sub">${esc(sub)}</div>`:''}
+    ${x.deadline&&!d?`<div class="deadline">${svg('clock')}<span>${esc(x.deadline)}</span></div>`:''}
+    ${(meta||x.source||tag)?`<div class="r-meta">${x.source?`<span class="badge">${esc(x.source)}</span>`:''}${meta?`<span>${meta}</span>`:''}${tag}</div>`:''}</div>
     ${open}${panel}</div>`;
 }
 /* One block per inbox: Work (Outlook) and Personal (Gmail) */
@@ -1758,11 +1770,11 @@ function fold(row){
 function toggleDone(b){
   const k=b.dataset.k,src=b.dataset.s,doc=state[src];
   const x=items(doc).find(i=>itemKey(src,i,doc)===k);if(!x)return;
-  const on=!isDone(k,doc,x);
+  const on=!isDone(k,doc,x),snap=snapOf(k);
   if(on){const u=safeUrl(x.url);done[k]=Object.assign({at:new Date().toISOString(),title:String(x.title||'').slice(0,140)},u?{url:u}:{})}
   else{delete done[k];if(fb[k]&&fb[k].to==='skip'){learn(fb[k],-1);delete fb[k];saveFb()}}   // un-ticking a "Not for me" takes the correction back too
   if(on&&fbOpen===k)fbOpen=null;
-  saveDone();
+  saveDone();offerUndo(on?'Signed off':'Back on your list',snap);
   b.setAttribute('aria-pressed',String(on));b.setAttribute('aria-label',(on?'Mark as not done':'Mark as done')+': '+(x.title||''));
   const row=b.closest('.row');if(row)row.classList.toggle('done',on);
   if(on&&navigator.vibrate)try{navigator.vibrate(10)}catch(e){}
@@ -1770,6 +1782,23 @@ function toggleDone(b){
   hold();
   pend[k]=setTimeout(()=>{delete pend[k];fold(row).then(()=>{freshKey=k;release()})},on?650:200);
 }
+/* Undo: the bar after each move or tick puts the email back exactly as it was: its place, its lesson, its sign-off */
+const PILE={needYou:'Needs you',worthLook:'Worth a look',worthReading:'Worth reading',skip:'Not for me'};
+const toastEl=document.getElementById('toast');let undoIt=null,toastT=0;
+const snapOf=k=>({k,fb:fb[k]?JSON.parse(JSON.stringify(fb[k])):null,done:done[k]?JSON.parse(JSON.stringify(done[k])):null});
+function offerUndo(text,snap){undoIt=snap;toastEl.querySelector('span').textContent=text;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(hideToast,6000)}
+function hideToast(){clearTimeout(toastT);toastEl.classList.remove('on');undoIt=null}
+function undo(){
+  const s=undoIt;if(!s)return;hideToast();
+  const k=s.k;
+  if(pend[k]){clearTimeout(pend[k]);delete pend[k];release()}
+  if(fb[k])learn(fb[k],-1);
+  if(s.fb){fb[k]=s.fb;learn(s.fb,1)}else delete fb[k];
+  if(s.done)done[k]=s.done;else delete done[k];
+  saveFb();saveDone();fbOpen=null;freshKey=k;render();
+}
+toastEl.querySelector('button').addEventListener('click',undo);
+document.addEventListener('keydown',e=>{if(undoIt&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&e.key.toLowerCase()==='z'&&!e.target.closest('input,textarea')){e.preventDefault();undo()}});
 /* Move an email: the choice lights up, the row folds away and lands in its new group (or under Done, for Not for me) */
 let fbRef=null,fbSaving=false,fbAgain=false;
 async function saveFb(){
@@ -1796,13 +1825,16 @@ function moveTo(btn){
   const row=btn.closest('.row');if(!row)return;
   const k=row.dataset.row,src=row.dataset.s,doc=state[src];
   const x=items(doc).find(i=>itemKey(src,i,doc)===k);if(!x)return;
-  const from=where(doc,x),to=btn.dataset.mv,shown=movedTo(k)||from,u=safeUrl(x.url),now=new Date().toISOString();
+  const wasSkip=!!(fb[k]&&fb[k].to==='skip');
+  const from=where(doc,x),to=btn.dataset.mv,shown=wasSkip?'skip':(movedTo(k)||from),u=safeUrl(x.url),now=new Date().toISOString();
   if(to===shown){toggleFb(row,false);return}
+  const snap=snapOf(k);
   if(fb[k])learn(fb[k],-1);                                     // a change of mind replaces the earlier lesson
   if(to===from)delete fb[k];                                   // back where the task put it: nothing to learn
   else{fb[k]=Object.assign({at:now,src,from,to,title:String(x.title||'').slice(0,140),sender:String(x.sender||x.source||'').slice(0,80)},u?{url:u}:{});learn(fb[k],1)}
   if(to==='skip'&&!isDone(k,doc,x)){done[k]=Object.assign({at:now,title:String(x.title||'').slice(0,140)},u?{url:u}:{});saveDone()}
-  saveFb();fbOpen=null;
+  else if(wasSkip&&done[k]){delete done[k];saveDone()}           // out of Not for me: back out of Done too
+  saveFb();fbOpen=null;offerUndo(`Moved to ${PILE[to]}`,snap);
   row.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
   if(navigator.vibrate)try{navigator.vibrate(10)}catch(e){}
   hold();
