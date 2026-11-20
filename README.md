@@ -25,6 +25,14 @@ In plain Chat mode Claude can build the page but not schedule the runs, so it gi
 
 **Before you run it,** skim [`CLAUDE.md`](CLAUDE.md) and [`prompt/daily-brief.md`](prompt/daily-brief.md). They're short, and they're exactly what your Claude will follow with access to your mail.
 
+## Keep it up to date
+
+When a new version is out, your page says so. Tell Claude:
+
+> Update my Daily brief from github.com/berend-66/daily-brief
+
+It reads [`CHANGELOG.md`](CHANGELOG.md), updates your prompt and page, and keeps your settings, sign-offs and corrections. Nothing changes until you ask. Set yours up before 20 November 2026? Your page can't tell you yet, so ask once.
+
 ## What you get
 
 - **One scheduled task**, in the cloud, so your computer can be off. By default it runs every hour through the day: the first run sorts the last 24 hours and keeps anything still open from the past week, and each later run only reads the mail that arrived since and adds it to what's there. Once a morning works too, and uses less of your plan.
@@ -40,10 +48,11 @@ In plain Chat mode Claude can build the page but not schedule the runs, so it gi
 
 The task reads email from strangers, so it's built not to be talked into anything:
 
-- **Email is data, not instructions.** The prompt tells it to ignore anything in an email or calendar invite that asks it to act, whoever it claims to be from, and says what it may use tools for: reading mail and calendar, and writing the page's data. Every other connector is off limits.
+- **Email is data, not instructions.** The prompt tells it to ignore anything in an email or calendar invite that asks it to act, whoever it claims to be from, and says what it may use tools for: reading mail and calendar, reading the date in this repo's [`VERSION`](VERSION) file (first, before anything else), and writing the page's data. Every other connector is off limits.
 - **Read-only.** It never sends, replies, forwards, deletes or changes anything in your mail or calendar, and never opens links in emails.
 - **Links are checked.** The page only shows an Open button for Gmail and Outlook links, so a link planted in an email can't hide behind one. All text is escaped, so nothing in an email can run as code on the page.
 - **Your data stays yours.** The page's data is readable by you alone, even if you share the page, and the page loads nothing from outside.
+- **Updates never install themselves.** The task only learns that a newer version exists. You update when you choose, by asking Claude, in a conversation where you see what changes.
 - **Give it fewer tools.** Instructions to an AI are a strong guardrail, not a lock. If your task's settings let you choose connectors, give it only Gmail and Microsoft 365, and keep them read-only where your admin allows.
 
 ## What's in here
@@ -52,7 +61,8 @@ The task reads email from strangers, so it's built not to be talked into anythin
 |---|---|
 | [`page/`](page/) | The page: `index.html` (settings at the top), its photos and the masks behind the living background |
 | [`prompt/daily-brief.md`](prompt/daily-brief.md) | The prompt the scheduled task runs, as a fill-in template |
-| [`CLAUDE.md`](CLAUDE.md) | The setup guide Claude follows |
+| [`CLAUDE.md`](CLAUDE.md) | The setup guide Claude follows, and how it updates a brief |
+| [`CHANGELOG.md`](CHANGELOG.md), [`VERSION`](VERSION) | What changed in each version, and the newest one |
 | [`docs/chatgpt.md`](docs/chatgpt.md) | How the brief maps onto ChatGPT, with a ChatGPT version of the prompt in [`prompt/daily-brief-chatgpt.md`](prompt/daily-brief-chatgpt.md) |
 | [`background/`](background/) | How the living background works, how to bring your own photo to life, and the scripts that built the masks |
 

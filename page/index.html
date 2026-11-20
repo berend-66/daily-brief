@@ -32,6 +32,8 @@ window.BRIEF_CONFIG = {
     personal: { label: 'Personal', account: 'Gmail' }
   }
 };
+/* The version of this brief (see CHANGELOG.md). The page says when a newer one is out; updating sets this. Leave it as it is. */
+window.BRIEF_VERSION = '2026-11-20';
 </script>
 <script>
 /* Background set and time of day (see BRIEF_CONFIG above) */
@@ -334,6 +336,11 @@ h1{font:700 26px/1.2 var(--font-display);letter-spacing:-.024em;margin:0 0 3px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
 .empty{padding:15px 16px;color:var(--label2);font-size:14px}
 .banner{margin-bottom:16px}
+.update .r-meta{margin-top:10px}
+.update button{appearance:none;border:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.update .upd-copy{padding:6px 12px}
+.update .upd-x{color:var(--label2)}
+.update .upd-x:focus-visible{outline:2px solid var(--label);outline-offset:2px}
 .foot{text-align:center;font-size:12px;color:var(--label3);margin:4px 0 0;text-shadow:var(--hero-shadow)}
 /* Text sitting directly on a photo: near-white so it holds up over bright sky */
 :root[data-tone="smoke"] .eyebrow,:root[data-tone="smoke"] .summary,:root[data-tone="smoke"] .sec-h .stamp,
@@ -1348,7 +1355,8 @@ const ICONS={
   chev:'<path d="M6.5 9.5l5.5 5.5 5.5-5.5"/>',
   close:'<path d="M7 7l10 10M17 7L7 17"/>',
   sheep:'<path d="M5 14.5h9a3 3 0 0 0 .5-5.9 3 3 0 0 0-5-1.8 3 3 0 0 0-4.6 2.2A2.75 2.75 0 0 0 5 14.5z"/><ellipse cx="18.4" cy="9.7" rx="2.2" ry="2.7"/><path d="M16.9 7.6l-1.6-.9M7.5 14.5v4M12 14.5v4"/>',
-  right:'<path d="M9.5 6.5l5.5 5.5-5.5 5.5"/>'
+  right:'<path d="M9.5 6.5l5.5 5.5-5.5 5.5"/>',
+  up:'<path d="M12 19V5.5M6.5 11L12 5.5l5.5 5.5"/>'
 };
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1462,7 +1470,18 @@ function banner(g,c){
   let t='';
   if(state.error)t=state.error;
   else if(state.timedOut)t=(g||c)?'Still connecting, so this may be out of date.':'Your brief can’t be reached yet. It will appear here as soon as it loads.';
-  return t?`<div class="card banner"><div class="row calm"><span class="tile strong">${svg('exclaim')}</span><div class="r-sub">${esc(t)}</div><span></span></div></div>`:'';
+  return (t?`<div class="card banner"><div class="row calm"><span class="tile strong">${svg('exclaim')}</span><div class="r-sub">${esc(t)}</div><span></span></div></div>`:'')+updateNote(c);
+}
+// a newer version of the brief: each run copies the repo's VERSION file into brief/calendar as `latest`
+const REPO='https://github.com/berend-66/daily-brief',UPDATE_ASK='Update my Daily brief from github.com/berend-66/daily-brief';
+let updSeen='';try{updSeen=localStorage.getItem('brief-update-seen')||''}catch(e){}
+const newerVersion=c=>{const v=c&&c.latest;return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}[a-z]?$/.test(v)&&v>String(window.BRIEF_VERSION||'')&&v!==updSeen?v:''};
+function updateNote(c){
+  if(!newerVersion(c))return '';
+  return `<div class="card banner update"><div class="row"><span class="tile">${svg('up')}</span>
+    <div><div class="r-title">A new version is out</div><div class="r-sub">To update, ask Claude: “${esc(UPDATE_ASK)}”</div>
+    <div class="r-meta"><button class="btn upd-copy" type="button">Copy</button><a class="btn" href="${REPO}/blob/main/CHANGELOG.md" target="_blank" rel="noopener">What’s new${svg('arrow')}</a></div></div>
+    <button class="ico upd-x" type="button" aria-label="Hide until the next version" title="Hide until the next version">${svg('close')}</button></div></div>`;
 }
 
 function nextWidget(c,today,nowMin){
@@ -1894,6 +1913,12 @@ main.addEventListener('click',e=>{
 function setViewing(v){viewing=v;document.body.classList.toggle('viewing',v);const c=main.querySelector('.clock');if(c){c.setAttribute('aria-pressed',String(v));c.title=v?'Back to the brief':'Show the view'}
   const b=main.querySelector('.vbtn'),l=v?'Back to the brief':'Show the view';if(b){b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',l);b.title=l;b.innerHTML=svg(v?'close':VIEW_ICON)}}   // in place, so keyboard focus stays on it
 main.addEventListener('click',e=>{if(e.target.closest('.clock,.vbtn'))setViewing(!viewing)});
+main.addEventListener('click',e=>{   // the update note: copy what to ask Claude, or hide it until the next version
+  const cp=e.target.closest('.upd-copy');
+  if(cp){const say=ok=>{cp.textContent=ok?'Copied':'Copy didn’t work';setTimeout(()=>{cp.textContent='Copy'},2000)};
+    try{navigator.clipboard.writeText(UPDATE_ASK).then(()=>say(true),()=>say(false))}catch(err){say(false)}return}
+  if(e.target.closest('.upd-x')){updSeen=String((state.calendar||{}).latest||'');try{localStorage.setItem('brief-update-seen',updSeen)}catch(err){}lastHTML='';render()}
+});
 main.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.clock')){e.preventDefault();setViewing(!viewing)}});
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sheetOpen){closeSheet();return}if(viewing)setViewing(false)});
 function lcTip(col){

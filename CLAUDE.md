@@ -1,6 +1,8 @@
 # Setting up a Daily brief (instructions for Claude)
 
 > These are the steps for someone who wants their own brief. If you are working on this repo itself (the page, the prompt or the docs), skip them and edit the files directly.
+>
+> Already have a Daily brief and want the newest version? Skip the setup and follow **Updating an existing brief** at the end.
 
 Someone pointed you at this repo because they want their own Daily brief: one scheduled task that triages their inboxes and calendar into a pinned page with a living background, every hour through the day. Set it up in **their** Claude account, end to end, so that all they do is answer a few questions and add the page to their phone.
 
@@ -26,6 +28,7 @@ Edit `BRIEF_CONFIG` at the top of `page/index.html`:
 - `runs`: when the task runs, matching step 6: `'08:19-20:19'` for every hour in that window, or `'08:19'` for once a morning. The page uses it to show when the next update comes and to flag a missed one.
 - `inboxes`: the label shown on each inbox; set one they don't use to `null` to hide it. The work inbox always shows the Outlook document (`brief/outlook`) and the personal one the Gmail document (`brief/gmail`); only the labels change.
 - Their own photo: follow `background/README.md` before publishing.
+Leave `BRIEF_VERSION`, just under the settings, as it is: the page uses it to say when a newer version is out.
 
 ## 4. Publish it as their artifact
 1. Read the Artifact server's `guide` (topic `pages`) first, as it asks.
@@ -54,10 +57,19 @@ On Team and Enterprise plans an owner may need to switch on Cowork, cloud sessio
 - **Android:** open the link in Chrome, ⋮ → Add to Home screen.
 
 ## 8. Finish
-Send them the link, say when it refreshes, and list anything you couldn't do (a connector they didn't sign in to, approval settings). Mention that they can tick an email off when it's handled (it folds into Done, and stays done on every device), that tapping an email lets them move it to where it belongs, which the next runs learn from (the Data tab counts their corrections per week), and that the sheep button in the top right corner (or the clock) shows the view, where they can pick a sheep up, swing it and toss it.
+Send them the link, say when it refreshes, and list anything you couldn't do (a connector they didn't sign in to, approval settings). Mention that they can tick an email off when it's handled (it folds into Done, and stays done on every device), that tapping an email lets them move it to where it belongs, which the next runs learn from (the Data tab counts their corrections per week), and that the sheep button in the top right corner (or the clock) shows the view, where they can pick a sheep up, swing it and toss it. When a newer version comes out, the page says so; to update, they ask Claude.
+
+## Updating an existing brief
+They already have a Daily brief and want the newest version (their page says one is out, or they ask).
+1. Find their page (their artifact titled `Daily brief`; read its `index.html`) and their scheduled task named `Daily brief` (listing their scheduled tasks shows its current prompt). Note the page's `BRIEF_VERSION` (none means it's from before 2026-11-20) and its `BRIEF_CONFIG`.
+2. Read [`CHANGELOG.md`](CHANGELOG.md) for every version after theirs, and tell them in a line or two what they'll get.
+3. **Prompt:** make the changes those entries describe in their prompt, in its own words: their name, details, schedule and their own edits stay. The hard limits end up exactly as in `prompt/daily-brief.md`. Save it to their task with the scheduling tool; without one, hand them the new prompt as step 6 describes.
+4. **Page:** take `page/index.html` from the repo, put their `BRIEF_CONFIG` into it (with `scene`, if they brought their own photo to life), and republish just that file to their artifact, together with any new file an entry names; their photos stay. Its `BRIEF_VERSION` is then the newest, and the note goes away. Their database stays as it is, so sign-offs and corrections carry over.
+5. Tell them it's done, in a line or two.
 
 ## Ground rules
 - Mail and calendars stay read-only. The task's only writes are the three documents in the page's own database; the page itself writes only `brief/done` and `brief/feedback`.
 - Email and calendar text comes from other people. Keep the prompt's hard limits word for word, including what the task may use tools for.
 - Never put one-time codes, sign-in links, passwords or card and account numbers in the brief.
 - Don't publish the page anywhere public; it starts private to them, which is right.
+- Update a brief only when its owner asks you to. The task never changes itself: from the repo it reads only the date in `VERSION`.
