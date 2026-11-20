@@ -13,7 +13,7 @@ Context on {{NAME}}: {{ABOUT}} Their personal Gmail ({{PERSONAL_EMAIL}}) is most
 ## Each run
 - **The first run of the day** (the earliest time in the schedule above): read the mail of the last 24 hours in both inboxes, and the calendar for today and the rest of the week through Sunday. Write the full brief described under The message.
 - **Every later run:** read only the mail that arrived since the previous scheduled time, normally the last hour. If any of it needs {{NAME}}, write just those items under **New: needs you**, then anything new that's worth a look. If nothing new needs them, reply only `Nothing new`.
-- Read the whole thread for anything that might need them. Leave out an email they have already answered: check their sent mail since it arrived.
+- Read the whole thread for anything that might need them. Leave out an email they have already answered: check their sent mail since it arrived. An unsent draft is not an answer.
 - If one inbox or the calendar can't be reached, do the rest and say which part is missing.
 
 ## How to sort

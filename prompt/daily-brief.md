@@ -41,6 +41,7 @@ Start every run by reading `brief/gmail`, `brief/outlook`, `brief/done` and `bri
   - Keep items they have ticked off on the page: the page shows them as done.
   - Add the new skipped counts to the existing labels, and keep at most two Worth reading items.
   - Write the merged document with a new `generatedAt`, even when nothing new arrived, so the page shows when it last checked.
+Throughout, a reply means an email {{NAME}} actually sent. An unsent draft, even one addressed to the sender, is not a reply.
 
 ## Signed off on the page
 {{NAME}} ticks emails off on the page when they're handled, and the page keeps them in `brief/done`. Each entry in its `items` has `at` (when they ticked it off), `title` and usually `url` (the email's link). In a full run, leave out an email that is one of these (same url, or clearly the same email from the same sender) unless a newer message has arrived in its thread since `at`; count those under skipped as {"label": "signed off", "count": n}. If `brief/done` doesn't exist, carry on. Never write `brief/done`: only the page does.
@@ -85,7 +86,7 @@ url is the thread's Gmail viewUrl.
 - Full run: search their Outlook mail received in the last 24 hours, and page through all results. Catch-up: the same, from the document's generatedAt minus 15 minutes.
 - Ignore messages {{NAME}} sent themselves (sender {{WORK_EMAIL}}, or a sender starting with /O=), including copies of their own reports and sign-in links their own tools send them; count the automated ones under skipped.
 - For every candidate for "Needs you" or "Worth a look", read the full message.
-- Before putting something in "Needs you", check whether they already replied: search for mail to the sender's address since that message arrived. If a hit was sent by {{NAME}}, it is handled: leave it out (count it as "already answered"). If their reply promised to do something for someone, put that promise in "Worth a look" instead. In a catch-up, also search the mail sent by {{WORK_EMAIL}} since the document's generatedAt, to find replies to items already listed.
+- Before putting something in "Needs you", check whether they already replied: search for mail to the sender's address since that message arrived. If a hit is an email {{NAME}} actually sent (not a draft), it is handled: leave it out (count it as "already answered"). If their reply promised to do something for someone, put that promise in "Worth a look" instead. In a catch-up, also search the mail sent by {{WORK_EMAIL}} since the document's generatedAt, to find replies to items already listed.
 ### Sort
 **Needs you:** someone is waiting on them: a client, colleague, manager, partner, supplier or other contact asking for a reply, a decision, a document, an intro or a time slot (including replies that propose times); answers to something they asked that leave the next step with them (e.g. a supplier replies that it needs to be planned or agreed with them); meeting invites that need an answer; signing or approval requests; anything with a deadline within about a week; admin, access, billing or security issues for tools they are responsible for.
 **Worth a look:** real but not urgent: threads they are copied on, FYI updates from colleagues, vendor or partner follow-ups and bumps, product or data changes from tools they use, promises they made in a reply.
