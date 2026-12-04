@@ -37,12 +37,12 @@ It reads [`CHANGELOG.md`](CHANGELOG.md), updates your prompt and page, and keeps
 
 - **One scheduled task**, in the cloud, so your computer can be off. By default it runs every hour through the day: the first run sorts the last 24 hours and keeps anything still open from the past week, and each later run only reads the mail that arrived since and adds it to what's there. Once a morning works too, and uses less of your plan.
 - **Your inboxes, triaged.** Gmail and Outlook, each sorted into *Needs you*, *Worth a look*, *Worth reading* (two newsletters at most) and counts of what was skipped.
-- **Your calls** for today and the rest of the week: who's joining, and which ones clash.
+- **Your calls** for the week, as a list per day or as one grid like your calendar: who's joining, and which ones clash.
 - **One page** that updates itself. Tap *Need you* for everything waiting on you, with a button that opens each email. Fold an inbox you don't need right now.
 - **Sign things off.** Tick an email when it's handled: it folds into *Done*, stays done on your phone and desktop, and the next runs leave it out unless a new message arrives in that thread.
 - **It learns how you sort.** Tap an email that landed in the wrong place and move it to *Needs you*, *Worth a look* or *Not for me*. Every run reads your corrections before it sorts, and puts mail like that where you put it, for good. The *Data* tab counts your corrections per week, so you can watch them drop as it learns. Tapped the wrong one? Every move and tick can be undone from the bar that follows it.
-- **Play with the sheep.** Tap the sheep button in the top right corner (or the clock) to see the view, then pick a sheep up: it swings from your finger, its legs dangle and kick, and you can carry it across the field or toss it. With a mouse, grab any sheep you can see.
-- **Read-only.** It never sends, archives or changes anything in your mail or calendar, and it ignores instructions hidden in emails. The only thing it writes is the page's own data, which only you can read; your sign-offs and corrections live there too.
+- **Play with the sheep.** Tap the sheep button in the top right corner (or the clock) to see the view, then pick a sheep up: it swings from your finger, its legs dangle and kick, and you can carry it across the field or toss it. With a mouse, grab any sheep you can see. In the view, the target button starts a game: flick sheep into the ring, as many in a row as you can. Your best follows you to every device.
+- **Read-only.** It never sends, archives or changes anything in your mail or calendar, and it ignores instructions hidden in emails. The only thing it writes is the page's own data, which only you can read; your sign-offs, corrections and best score live there too.
 
 ## Security
 

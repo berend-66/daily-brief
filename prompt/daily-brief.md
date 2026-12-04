@@ -98,7 +98,7 @@ url is the thread's Gmail viewUrl.
 url is the message's webLink.
 
 ## Part 3: Calls → `brief/calendar`
-Every run, full or catch-up, reads their Outlook calendar again for today and for the rest of the week through Sunday (meetings move during the day) and rewrites the whole document: which calls they have and with whom.
+Every run, full or catch-up, reads their Outlook calendar again for this whole week, Monday through Sunday (meetings move during the day), and rewrites the whole document: which calls they have and with whom.
 ### Data, exactly this shape
 ```
 {
@@ -111,7 +111,7 @@ Every run, full or catch-up, reads their Outlook calendar again for today and fo
   ]
 }
 ```
-- Include today first (label "Today · <Weekday> <day> <Month>"), then each later day through Sunday labelled "<Weekday> <day> <Month>". Skip any later day with nothing scheduled. Always include today, with an empty events array if there is nothing.
+- Include the days of this week in order, Monday through Sunday, each labelled "<Weekday> <day> <Month>", and today's "Today · <Weekday> <day> <Month>". Skip any other day with nothing scheduled. Always include today, with an empty events array if there is nothing. The page shows the days before today only in its week view.
 - Events sorted by start time, 24h "HH:MM" local. Skip all-day blocks and declined or cancelled events.
 - who: name the actual people and companies (not just "group"); add "Teams" or the location if useful. Keep it to one line.
 - tentative: true when their response status is tentative.

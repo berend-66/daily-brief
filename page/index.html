@@ -33,7 +33,7 @@ window.BRIEF_CONFIG = {
   }
 };
 /* The version of this brief (see CHANGELOG.md). The page says when a newer one is out; updating sets this. Leave it as it is. */
-window.BRIEF_VERSION = '2026-11-20';
+window.BRIEF_VERSION = '2026-12-04';
 </script>
 <script>
 /* Background set and time of day (see BRIEF_CONFIG above) */
@@ -197,11 +197,34 @@ html.sheep-grab,html.sheep-grab *{cursor:grabbing!important}
 /* Hero: date, live clock, greeting */
 .hero-h{position:relative;text-shadow:var(--hero-shadow);margin-bottom:22px}
 /* the view button: hides the brief so you can see the view and pick a sheep up; an × brings the brief back */
-.vbtn{position:absolute;top:-10px;right:0;width:40px;height:40px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--label);cursor:pointer;text-shadow:none;-webkit-tap-highlight-color:transparent;
+.vbtn,.pbtn,.toss-x{position:absolute;top:-10px;right:0;width:40px;height:40px;border:0;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--label);cursor:pointer;text-shadow:none;-webkit-tap-highlight-color:transparent;
   background:linear-gradient(150deg,var(--g-a),var(--g-b));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 1px var(--g-edge),inset 0 1px 0 var(--g-hi);transition:transform .18s var(--ease)}
-.vbtn:active{transform:scale(.9)}
-.vbtn svg.i{width:26px;height:26px;stroke-width:1.6}
-.vbtn:focus-visible{outline:2px solid var(--label);outline-offset:3px}
+.vbtn:active,.pbtn:active,.toss-x:active{transform:scale(.9)}
+.vbtn svg.i,.pbtn svg.i,.toss-x svg.i{width:26px;height:26px;stroke-width:1.6}
+.vbtn:focus-visible,.pbtn:focus-visible,.toss-x:focus-visible{outline:2px solid var(--label);outline-offset:3px}
+/* Sheep toss: in the view only, a target button beside the ×. A sheep hops to your feet; flick it into the ring on the grass */
+.pbtn{right:52px;display:none}
+.pbtn svg.i{width:24px;height:24px}
+body.viewing.alive .pbtn{display:grid}
+body.playing .hero-h,body.playing .tabbar,body.playing .toast{opacity:0;pointer-events:none}
+.toss{position:fixed;inset:0;z-index:60;pointer-events:none;display:none;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35),0 2px 14px rgba(0,0,0,.28);-webkit-user-select:none;user-select:none}
+body.playing .toss{display:block}
+.toss-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 22px);text-align:center}
+.toss-n{display:inline-block;font-size:76px;font-weight:700;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.toss-n.hit{animation:tossHit .5s var(--ease)}
+.toss-n.miss{animation:tossMiss .42s ease}
+.toss-best{font-size:15px;font-weight:600;margin-top:4px;opacity:.92}
+.toss-wind,.toss-hint{display:inline-block;padding:7px 14px;border-radius:999px;font-size:14px;font-weight:600;text-shadow:none;color:var(--label);
+  background:linear-gradient(150deg,var(--g-a),var(--g-b));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);box-shadow:inset 0 0 0 1px var(--g-edge),inset 0 1px 0 var(--g-hi)}
+.toss-wind{margin-top:12px;font-variant-numeric:tabular-nums}
+.toss-x{position:fixed;top:calc(env(safe-area-inset-top) + 20px);right:calc(env(safe-area-inset-right) + 18px);pointer-events:auto}
+.toss-hint{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 36px);transform:translateX(-50%);white-space:nowrap;font-size:15px;transition:opacity .5s var(--ease)}
+.toss-hint.gone{opacity:0}
+.toss-pop{position:absolute;font-size:28px;font-weight:700;pointer-events:none;animation:tossPop 1s var(--ease) forwards}
+@keyframes tossHit{30%{transform:scale(1.22)}}
+@keyframes tossMiss{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+@keyframes tossPop{from{opacity:0;transform:translate(-50%,-40%) scale(.8)}20%{opacity:1}to{opacity:0;transform:translate(-50%,-190%) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.toss-n.hit,.toss-n.miss,.toss-pop{animation:none}}
 /* Undo: after a move or a tick, a bar above the tab bar takes it back */
 .toast{position:fixed;z-index:70;left:50%;bottom:calc(env(safe-area-inset-bottom) + 90px);transform:translate(-50%,12px);opacity:0;visibility:hidden;display:flex;align-items:center;gap:6px;max-width:calc(100vw - 32px);padding:6px 6px 6px 16px;border-radius:999px;
   font:600 14.5px/1.2 var(--font);letter-spacing:-.01em;color:var(--label);white-space:nowrap;background:linear-gradient(150deg,var(--g-a),var(--g-b));-webkit-backdrop-filter:var(--g-blur);backdrop-filter:var(--g-blur);
@@ -332,6 +355,35 @@ h1{font:700 26px/1.2 var(--font-display);letter-spacing:-.024em;margin:0 0 3px}
 .nowline b{font-size:12px;font-weight:600;color:var(--red);font-variant-numeric:tabular-nums}
 .nowline i{position:relative;height:1.5px;border-radius:1px;background:var(--red)}
 .nowline i::before{content:"";position:absolute;left:-2.5px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:var(--red)}
+
+/* Calls as a week: one grid, Monday to Sunday, like a calendar's week view */
+.cal-bar{display:flex;justify-content:flex-end;margin:-14px 0 14px}
+.cal-bar .seg{display:inline-flex;width:auto;margin:0}
+.cal-bar .seg button{flex:none;padding:8px 14px}
+.wk-body{display:grid;grid-template-columns:48px minmax(0,1fr)}
+.wk-scroll{position:relative;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}   /* too narrow for seven days: the days scroll sideways, the hours stay */
+.wk-scroll::-webkit-scrollbar{display:none}
+.wk-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:812px}
+.wk-dh{height:54px;padding:12px 8px 0;border-left:1px solid var(--sep);border-bottom:1px solid var(--sep);font-size:12px;font-weight:600;letter-spacing:.02em;text-transform:uppercase;color:var(--label2);white-space:nowrap}
+.wk-dh b{display:inline-grid;place-items:center;min-width:30px;height:30px;margin-left:4px;padding:0 6px;border-radius:15px;font-size:19px;font-weight:600;letter-spacing:-.02em;text-transform:none;color:var(--label);vertical-align:middle}
+.wk-dh.today{color:var(--label)}
+.wk-dh.today b{background:var(--label);color:var(--inv)}
+.wk-corner{height:54px;border-bottom:1px solid var(--sep)}
+.wk-gut{position:relative;height:var(--h)}
+.wk-gut span{position:absolute;right:7px;margin-top:3px;font-size:11px;font-weight:500;color:var(--label3);font-variant-numeric:tabular-nums}
+.wk-col{position:relative;height:var(--h);border-left:1px solid var(--sep);background:repeating-linear-gradient(180deg,var(--sep) 0 1px,transparent 1px var(--hh))}
+.wk-col.today{background-color:var(--fill)}
+.wk-dh.past,.wk-col.past .wk-ev{opacity:.5}
+.wk-ev{position:absolute;padding:3px 6px 3px 9px;border-radius:9px;overflow:hidden;font-size:12px;line-height:14px;background:var(--fill2);box-shadow:inset 3px 0 0 var(--bar)}
+.wk-ev b{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;font-weight:600;font-size:12.5px;letter-spacing:-.01em;color:var(--label)}
+.wk-ev b.one{display:block;white-space:nowrap;text-overflow:ellipsis}
+.wk-ev span{display:block;color:var(--label2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wk-in{overflow:hidden}
+.wk-ev.tent{background:transparent;box-shadow:inset 0 0 0 1px var(--label3),inset 3px 0 0 var(--bar)}
+.wk-ev.now{box-shadow:inset 3px 0 0 var(--live)}
+.wk-ev.past{opacity:.5}
+.wk-now{position:absolute;left:0;right:0;height:2px;margin-top:-1px;background:var(--red);z-index:2;pointer-events:none}
+.wk-now::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:var(--red)}
 
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:14px 16px}
 .empty{padding:15px 16px;color:var(--label2);font-size:14px}
@@ -764,7 +816,19 @@ var FS_SHEEP = [
 '}'].join('\n');
 
 /* ---------------- GL plumbing ---------------- */
-var gl, progMain, progDown, progSheep, U = {}, D = {}, SU = {}, tex = {}, imgs = {}, view = null, colorSpace = 'srgb', ready = false;
+var gl, progMain, progDown, progSheep, progRing, U = {}, D = {}, SU = {}, RU = {}, tex = {}, imgs = {}, view = null, colorSpace = 'srgb', ready = false;
+/* sheep toss: the ring on the grass, an ellipse drawn under the sheep */
+var FS_RING = [
+'precision mediump float;',
+'uniform vec2 uC; uniform vec2 uR; uniform float uW; uniform float uSoft; uniform float uFill; uniform vec4 uCol;',
+'void main(){',
+'  float d = length((gl_FragCoord.xy - uC) / uR);',
+'  float inner = smoothstep(1.0 - uW - uSoft, 1.0 - uW, d);',
+'  float ring = (1.0 - smoothstep(1.0, 1.0 + uSoft, d)) * inner;',
+'  float glow = (1.0 - smoothstep(1.0, 1.0 + uW + 5.0 * uSoft, d)) * smoothstep(1.0 - 2.5 * uW - 5.0 * uSoft, 1.0 - uW, d) * 0.35;',
+'  float a = clamp(max(ring, glow) + (1.0 - inner) * uFill, 0.0, 1.0) * uCol.a;',
+'  gl_FragColor = vec4(uCol.rgb * a, a);',
+'}'].join('\n');
 var bufTri, bufQuad, sheepCol = COL;
 var ptr = {x: 0, y: 0}, ptrS = {x: 0, y: 0};
 var seed = 20261104; function rnd(){ seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; }
@@ -810,6 +874,7 @@ function initGL(){
   if (colorSpace !== 'display-p3') sheepCol = {hi: p3ToSrgb(COL.hi), mid: p3ToSrgb(COL.mid), lo: p3ToSrgb(COL.lo), dark: p3ToSrgb(COL.dark)};
   progMain = program(VS, FS, ['uPhoto','uOrig','uMask','uDepth','uSky','uMatte','uRidge','uFill','uFillY','uRes','uS','uOff','uTex','uSkyT','uMatT','uBand','uImg','uT','uOrigOn','uFlockOn','uAmp','uPar','uFocus','uSkyV','uWrap'], U);
   progDown = program(VS, FS_DOWN, ['uSrc','uPatchTex','uSrcSize','uAxis','uS','uO','uRow0','uLo','uHi','uPatch','uPR'], D);
+  progRing = program(VS, FS_RING, ['uC','uR','uW','uSoft','uFill','uCol'], RU);
   progSheep = program(VS_SHEEP, FS_SHEEP, ['uRes','uS','uOff','uC','uL','uFace','uPiv','uRot','uSq','uPhase','uWalk','uHead','uNib','uPx','uShadow','uSeed','uMode','uHang','uCrouch','uOccA','uLegA','uHi','uMid','uLo','uDark','uOcc','uOccB'], SU);
   bufTri = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufTri); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   bufQuad = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, bufQuad); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0, 0, 1, 0, 0, 1, 0, 1, 1, 0, 1, 1]), gl.STATIC_DRAW);
@@ -887,7 +952,7 @@ function layout(){
     }
     view = {MY0: MY0, MY1: MY1};
   }
-  view = Object.assign(view || {}, {cw: cw, ch: ch, s: s, ox: ox, oy: oy, tex: [tw, th], sky: skyVisible});
+  view = Object.assign(view || {}, {cw: cw, ch: ch, s: s, ox: ox, oy: oy, tex: [tw, th], sky: skyVisible, dpr: dpr});
   gl.useProgram(progMain);
   gl.uniform2f(U.uRes, cw, ch); gl.uniform1f(U.uS, s); gl.uniform2f(U.uOff, ox, oy);
   gl.uniform4f(U.uTex, X0, Y0, tw, th);
@@ -1016,7 +1081,7 @@ function pose(sh, anchor){
   var L = F_PX * BODY / p.Z, sy = 1 - 0.16 * p.sq, sq = [p.zoom / sy, p.zoom * sy];          // squash and stretch keep its volume
   // held: drawn exactly under your finger; the physics follows a smoothed copy of that point (the anchor)
   if (p.mode === 'held') return {C: anchor ? {x: p.Sx, y: p.Sy} : {x: p.Rx, y: p.Ry}, piv: PS, rot: -p.th, sq: sq, L: L, f: f, hang: p.hang, crouch: 0};
-  var k = pxm(p.Z), cy = p.mode === 'land' ? GH + GFH / p.Z + PC[1] * sq[1] * L : GH + (HC - p.Y) * k;   // landed: feet stay planted
+  var k = pxm(p.Z), cy = (p.mode === 'land' || p.mode === 'ready') ? GH + GFH / p.Z + PC[1] * sq[1] * L : GH + (HC - p.Y) * k;   // landed: feet stay planted
   return {C: {x: CX + p.X * k, y: cy}, piv: PC, rot: -p.th, sq: sq, L: L, f: f, hang: p.hang, crouch: p.crouch};
 }
 function at(ps, lx, ly){                                   // a point of the sheep (body lengths from its feet) in image px
@@ -1045,9 +1110,10 @@ function grab(sh, pt, touch, e){
     samples: [{t: e.timeStamp, x: pt.x, y: pt.y}]};
 }
 function letGo(v){
-  var sh = drag.sh, p = sh.p; drag = null; lastDrop = performance.now();
+  var sh = drag.sh, p = sh.p, css = drag.css; drag = null; lastDrop = performance.now();
   if (!p || p.mode !== 'held') return;
   var ps = pose(sh), c = at(ps, PC[0], PC[1]), k = pxm(p.Z), rx = c.x - p.Rx, ry = c.y - p.Ry;
+  if (p.game) { tossThrow(sh, p, c, k, v, css); return; }
   // your flick (zero if your finger had stopped), plus the swing it already had
   var vx = ((v ? v.x : 0) + p.w * ry) / k * 0.85, vy = -((v ? v.y : 0) - p.w * rx) / k * 0.85, sp = Math.sqrt(vx * vx + vy * vy);
   if (sp > 12) { vx *= 12 / sp; vy *= 12 / sp; }           // a hard toss goes about three and a half metres up
@@ -1069,9 +1135,9 @@ function stepPlay(sh, dt){
     p.zv += (260 * (zt - p.zoom) - 30 * p.zv) * h; p.zoom += p.zv * h;
     p.sqv += (-300 * p.sq - 16 * p.sqv) * h; p.sq = Math.max(-0.5, Math.min(1.1, p.sq + p.sqv * h));
     p.cv += (-180 * p.crouch - 20 * p.cv) * h; p.crouch = Math.max(-0.2, Math.min(1.2, p.crouch + p.cv * h));
-    var land = p.mode === 'land';
+    var land = p.mode === 'land' || p.mode === 'ready';
     p.hang += ((land ? 0 : 1) - p.hang) * (1 - Math.exp(-h * (land ? 16 : 10)));
-    if (p.mode === 'held') stepHeld(p, h); else if (p.mode === 'fly') stepFly(p, h); else if (stepLand(sh, p, h)) return;
+    if (p.mode === 'held') stepHeld(p, h); else if (p.mode === 'fly') stepFly(sh, p, h); else if (p.mode === 'ready') stepReady(p, h); else if (stepLand(sh, p, h)) return;
     stepLegs(sh, p, h);
   }
 }
@@ -1088,7 +1154,7 @@ function stepHeld(p, h){
   for (var j = 0; j < 2; j++) { gy = p.Ry + up + 0.72 * p.zoom * F_PX * BODY / Z; Z = GFH / Math.max(6, gy - GH); }
   var gx = Math.max(FIELD.x0, Math.min(FIELD.x1, p.Rx)), Zt = Math.max(nearZ(gx), Z);
   var flickUp = Zt > p.Z && p.Svy * (drag ? drag.css : 1) < -240;      // moving up faster than 240 CSS px/s
-  if (gy >= FIELD.y0 && gy <= fenceY(gx) && !flickUp) p.Z += (Zt - p.Z) * (1 - Math.exp(-h * 14));
+  if (gy >= FIELD.y0 && gy <= fenceY(gx) && !flickUp && !p.game) p.Z += (Zt - p.Z) * (1 - Math.exp(-h * 14));
   // the body swings about the scruff: a pendulum driven by the scruff's acceleration
   var k = pxm(p.Z), axm = ax / k, aym = ay / k, am = Math.sqrt(axm * axm + aym * aym);
   if (am > 14) { axm *= 14 / am; aym *= 14 / am; }
@@ -1098,24 +1164,30 @@ function stepHeld(p, h){
   if (p.th > 1.45) { p.th = 1.45; p.w = Math.min(p.w, 0) * 0.5; } else if (p.th < -1.45) { p.th = -1.45; p.w = Math.max(p.w, 0) * 0.5; }
 }
 function sides(p){ var k = pxm(p.Z); return [(FIELD.x0 - CX) / k, (FIELD.x1 - CX) / k]; }   // the side fences, in metres at its depth
-function stepFly(p, h){
-  p.vy -= GRAV * h; p.vx *= 1 - 0.2 * h;
+function stepFly(sh, p, h){
+  p.vy -= (p.g || GRAV) * h; if (!p.game) p.vx *= 1 - 0.2 * h;
+  if (p.game === 'thrown' && game) p.vx += game.wind * h;   // the wind pushes it sideways
   p.X += p.vx * h; p.Y += p.vy * h;
+  if (p.vz) { p.Z += p.vz * h; if (p.Z > ZFAR) { p.Z = ZFAR; p.vz = -Math.abs(p.vz) * 0.25; } }   // into the field, or back to you
   var x = sides(p);
   if (p.X < x[0]) { p.X = x[0]; p.vx = Math.abs(p.vx) * 0.3; } else if (p.X > x[1]) { p.X = x[1]; p.vx = -Math.abs(p.vx) * 0.3; }
   p.w += (-150 * p.th - 24 * p.w) * h; p.th += p.w * h;    // twists its feet back under itself, like a cat (critically damped)
   if (p.Y <= COMH && p.vy < 0) {                           // touch down
     var v = -p.vy;
-    p.sqv += v * 1.1; p.cv += v * 1.4; p.Y = COMH; p.vx *= 0.55; p.w *= 0.4;
+    if (p.game === 'fetch') { tossArrive(sh, p, v); return; }
+    if (p.game === 'thrown') tossLand(sh, p);
+    p.sqv += v * 1.1; p.cv += v * 1.4; p.Y = COMH; p.vx *= 0.55; p.w *= 0.4; p.vz *= 0.35;
     if (v > 1.5) p.vy = v * 0.24;                          // a small bounce: sheep are soft
-    else { p.vy = 0; p.mode = 'land'; p.t = 0; }
+    else { p.vy = 0; p.vz = 0; p.mode = 'land'; p.t = 0; }
   }
 }
+function stepReady(p, h){ p.w += (-70 * p.th - 14 * p.w) * h; p.th += p.w * h; }   // at your feet, waiting to be thrown
 function stepLand(sh, p, h){
   p.vx *= Math.exp(-h * 8); p.X += p.vx * h;
   var x = sides(p); p.X = Math.max(x[0], Math.min(x[1], p.X));
   p.w += (-70 * p.th - 14 * p.w) * h; p.th += p.w * h;
   if (p.t < 0.5 || Math.abs(p.vx) > 0.06 || Math.abs(p.th) > 0.03 || Math.abs(p.sq) > 0.04 || Math.abs(p.crouch) > 0.04 || p.hang > 0.05 || Math.abs(p.zoom - 1) > 0.01) return false;
+  if (game && game.sh === sh && game.short) { game.short = false; tossFetch(sh, p, 0.5); return false; }   // fell short: it hops back to you
   // back on its feet: hand it back to the flock, a little startled
   sh.X = p.X - PC[0] * faceOf(sh) * BODY; sh.Z = Math.max(p.Z, nearZ(toImg(sh.X, p.Z).x)); sh.p = null; sh.walk = 0;
   if (inField(sh.X, sh.Z) && clearOf(sh, sh.X, sh.Z)) {
@@ -1202,6 +1274,7 @@ function draw(){
   gl.uniform4f(U.uAmp, view.sky ? amp.clouds : 0, amp.water, amp.grass, amp.depth);
   gl.uniform3f(U.uPar, parX(), parY(), 0);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
+  if (game && game.T && sheepOn) drawRing();
   if (!holding && sheepOn) drawFlock();
 }
 function frame(now){
@@ -1211,16 +1284,16 @@ function frame(now){
   if (el < 1000 / (busy() ? 60 : FPS) - 3) return;                       // full frame rate while you play with a sheep
   last = now;
   var dt = Math.min(0.1, el / 1000);
-  t += dt; stepFlock(dt);
+  t += dt; stepFlock(dt); if (game) tossTick();
   var f = 1 - Math.exp(-dt * 1.2);
   ['clouds', 'water', 'grass'].forEach(function(n){ amp[n] += ((on[n] ? 1 : 0) - amp[n]) * f; });
   draw();
-  if (!shown) { shown = true; canvas.classList.add('on'); }
+  if (!shown) { shown = true; canvas.classList.add('on'); alive(true); }
   frames++; fpsT += el; if (fpsT > 1000) { fps = Math.round(frames * 1000 / fpsT); frames = 0; fpsT = 0; }
 }
 
 /* ---------------- lifecycle: only while the daytime photo is on screen ---------------- */
-var want = false, booting = null, failed = false, shown = false;
+var want = false, booting = null, failed = false, shown = false, tries = 0, lostT = 0;
 function run(){ if (!raf && ready && want && !document.hidden) { last = 0; raf = requestAnimationFrame(frame); } }
 function halt(){ if (drag) letGo(null); if (raf) { cancelAnimationFrame(raf); raf = 0; } }
 function boot(){
@@ -1229,24 +1302,45 @@ function boot(){
   function loadOpt(src){ return load(src).catch(function(e){ if (!optional[src]) throw e; var c = document.createElement('canvas'); c.width = c.height = 1; return c; }); }
   booting = Promise.all(['photo-day.jpg', 'masks.png', 'depth.png', 'flock-clean.png', 'sky-matte.png', 'ridge.png', 'sky-fill.jpg', 'occ.png'].map(loadOpt)).then(function(r){
     imgs.photo = r[0]; imgs.mask = r[1]; imgs.depth = r[2]; imgs.clean = r[3]; imgs.matte = r[4]; imgs.ridge = r[5]; imgs.fill = r[6]; imgs.occ = r[7];
-    initGL(); layout(); ready = true;
-    canvas.addEventListener('webglcontextlost', function(e){ e.preventDefault(); ready = false; halt(); canvas.classList.remove('on'); shown = false; });
-    canvas.addEventListener('webglcontextrestored', function(){ tex = {}; try { initGL(); layout(); ready = true; run(); } catch (e) {} });
+    initGL(); layout(); ready = true; tries = 0;
     run();
-  }).catch(function(err){ failed = true; canvas.classList.remove('on'); try { console.warn('Living photo unavailable:', err && err.message); } catch (e) {} });
+  }).catch(function(err){
+    booting = null; ready = false; canvas.classList.remove('on'); shown = false; alive(false);
+    try { console.warn('Living photo unavailable:', err && err.message); } catch (e) {}
+    if (++tries < 6) setTimeout(function(){ if (want && !ready) boot(); }, 4000 * Math.pow(2, tries - 1));   // a weak connection: try again, a little later each time
+    else failed = true;
+  });
   return booting;
 }
+/* The browser can take the GPU away: iOS does when the app sits in the background or memory runs low. It usually hands
+   it back; when it hasn't within a few seconds, or the page comes back with it still gone, start over on a fresh canvas. */
+function watch(cv){
+  cv.addEventListener('webglcontextlost', function(e){ e.preventDefault(); ready = false; halt(); cv.classList.remove('on'); shown = false; alive(false); endToss(); clearTimeout(lostT); lostT = setTimeout(rebuild, 3000); });
+  cv.addEventListener('webglcontextrestored', function(){ clearTimeout(lostT); if (cv !== canvas) return; tex = {}; try { initGL(); layout(); ready = true; run(); } catch (e) { rebuild(); } });
+}
+watch(canvas);
+function rebuild(){
+  clearTimeout(lostT);
+  if (!imgs.photo) return;
+  var fresh = document.createElement('canvas'); fresh.id = 'living'; canvas.replaceWith(fresh); canvas = fresh; watch(canvas);
+  tex = {}; shown = false;
+  try { initGL(); layout(); ready = true; run(); }
+  catch (e) { ready = false; try { console.warn('Living photo unavailable:', e && e.message); } catch (_) {} }
+}
+function lost(){ return !!(gl && gl.isContextLost && gl.isContextLost()); }
 function scene(name, set){
   want = !reduce && !failed && name === 'dawn' && set === 'photos';
   if (want) { boot(); run(); }
-  else { halt(); canvas.classList.remove('on'); shown = false; }
+  else { halt(); canvas.classList.remove('on'); shown = false; alive(false); endToss(); }
 }
-document.addEventListener('visibilitychange', function(){ if (document.hidden) halt(); else run(); });
+function wake(){ if (document.hidden) { halt(); return; } if (lost()) rebuild(); else if (want && !ready && !booting && !failed) boot(); run(); }
+document.addEventListener('visibilitychange', wake); addEventListener('pageshow', wake);
+addEventListener('online', function(){ if (want && !ready && !booting) { tries = 0; failed = false; boot(); } });
 var rT = 0; addEventListener('resize', function(){ clearTimeout(rT); rT = setTimeout(function(){ if (ready) { layout(); if (want) draw(); } }, 160); });
 addEventListener('pointermove', function(e){ if (e.pointerType !== 'mouse') return; ptr.x = (e.clientX / innerWidth - 0.5) * 2; ptr.y = (e.clientY / innerHeight - 0.5) * 2; }, {passive: true});
 
 /* ---------------- picking sheep up: pointer handling ---------------- */
-var UI = 'a,button,input,textarea,select,label,[role=button],[role=tab],[role=dialog],.card,.tabbar,.sheet-wrap,.hero-h';
+var UI = 'a,button,input,textarea,select,label,[role=button],[role=tab],[role=dialog],.card,.tabbar,.sheet-wrap,.hero-h,.toss';
 function imgPt(cx, cy){ var r = canvas.getBoundingClientRect(), k = view.cw / (r.width || 1); return {x: ((cx - r.left) * k - view.ox) / view.s, y: ((cy - r.top) * k - view.oy) / view.s, k: k}; }
 function canPlay(e){
   if (!ready || !raf || !sheepOn || holding || !view) return false;
@@ -1254,6 +1348,11 @@ function canPlay(e){
   return !(e.target && e.target.closest && e.target.closest(UI));
 }
 function sheepAt(pt, touch){                               // the sheep under your finger, with a generous target for fingers
+  if (game) {                                              // in the game: only the sheep waiting at your feet
+    var b = game.sh; if (!b || !b.p || game.phase !== 'ready') return null;
+    var bp = pose(b), bc = at(bp, PC[0], PC[1]), R = Math.max(0.9 * bp.L, (touch ? 44 : 14) * pt.k / view.s), ex = pt.x - bc.x, ey = pt.y - bc.y;
+    return ex * ex + ey * ey < R * R ? b : null;
+  }
   var best = null, bd = 1, r0 = (touch ? 24 : 6) * pt.k / view.s;
   flock.forEach(function(sh){
     var ps = pose(sh), c = at(ps, PC[0], PC[1]), L = ps.L * ps.sq[1];
@@ -1312,7 +1411,141 @@ document.addEventListener('touchstart', function(e){
   if (sheepAt(imgPt(t.clientX, t.clientY), true)) e.preventDefault();
 }, {passive: false});
 document.addEventListener('touchmove', function(e){ if (drag && drag.touch && e.cancelable) e.preventDefault(); }, {passive: false});
-window.LIVING = {scene: scene, get fps(){ return fps; }, get running(){ return !!raf; }, get ready(){ return ready; }, flock: flock,
+/* ---------------- sheep toss: a game in the view ----------------
+   A sheep hops over the fence to your feet; flick it into the ring on the grass. A faster flick throws further, the wind
+   pushes it sideways. Each ring in a row counts one, a miss starts over, and your best stays on this device. */
+var game = null, G_TOSS = 12, ZFAR = GFH / (FIELD.y0 - GH) - 1;
+var tossBest = 0; try { tossBest = +localStorage.getItem('brief-toss-best') || 0; } catch (e) {}
+function alive(on){ document.body.classList.toggle('alive', on); }
+function tossLaunch(){                                     // where the sheep waits: at your feet, in front of the fence, on screen
+  var k = view.dpr || 1, yb = (view.ch - view.oy) / view.s - 80 * k / view.s, y = Math.min(GH + GFH / 11, yb);
+  return {X: 0, Z: Math.max(8, GFH / Math.max(60, y - GH))};
+}
+function fromPose(sh, p){ var c = at(pose(sh), PC[0], PC[1]), k = pxm(p.Z); p.X = (c.x - CX) / k; p.Y = Math.max(COMH, HC - (c.y - GH) / k); }
+function hop(p, X, Z, T){                                  // a hop that lands at (X, Z) in T seconds
+  p.mode = 'fly'; p.g = G_TOSS; p.lift = 0; p.tx = X; p.tz = Z;
+  p.vx = (X - p.X) / T; p.vz = (Z - p.Z) / T; p.vy = (COMH - p.Y + 0.5 * G_TOSS * T * T) / T;
+}
+function tossFetch(sh, p, T){ var L = tossLaunch(); p.game = 'fetch'; hop(p, L.X, L.Z, T); game.sh = sh; game.phase = 'fetch'; }
+function tossNext(){                                       // the nearest sheep hops over the fence to your feet
+  var b = null; flock.forEach(function(o){ if (!o.p && (!b || o.Z < b.Z)) b = o; });
+  if (!b) { game.nextAt = t + 0.5; return; }
+  if (b.turn >= 0) { b.turn = -1; b.face = b.nface; }
+  b.state = 'held';
+  b.p = {mode: 'fly', Sx: 0, Sy: 0, Rx: 0, Ry: 0, Svx: 0, Svy: 0, X: 0, Y: COMH, Z: b.Z, vx: 0, vy: 0, vz: 0, th: 0, w: 0, t: 0,
+    legs: HIPX.map(function(){ return {a: 0, v: 0, px: null}; }), hang: 0, zoom: 1, zv: 0, sq: 0, sqv: 0, crouch: 0, cv: 0, lift: 0, kick: 0, rest: 2, kt: rnd() * 6.28};
+  fromPose(b, b.p); tossFetch(b, b.p, 0.85);
+}
+function tossArrive(sh, p, v){                             // landed at your feet: ready to throw
+  p.sqv += v * 0.9; p.cv += v * 1.1; p.Y = COMH; p.X = p.tx; p.Z = p.tz; p.vx = p.vy = p.vz = 0; p.w *= 0.3; p.t = 0;
+  p.mode = 'ready'; p.game = 'ready'; game.phase = 'ready';
+}
+function tossLeave(sh, p){                                 // the game is over: back over the fence into the field
+  p.game = null; var x = Math.max(FIELD.x0, Math.min(FIELD.x1, toImg(p.X, p.Z).x));
+  hop(p, p.X, Math.max(p.Z, nearZ(x)) + 1.5 + rnd() * 3, 0.8);
+}
+function tossThrow(sh, p, c, k, v, css){
+  p.X = (c.x - CX) / k; p.Y = Math.max(COMH, HC - (c.y - GH) / k);
+  var fx = v ? v.x * css : 0, U = v ? -v.y * css : 0;    // your flick, in CSS px a second (up is positive)
+  if (U < 350) { tossFetch(sh, p, 0.4); return; }         // no real flick: it hops back to your feet
+  var st = Math.max(0, Math.min(1, (U - 400) / 2400)), tan = Math.max(-1.2, Math.min(1.2, fx / U));
+  p.mode = 'fly'; p.game = 'thrown'; p.g = G_TOSS; p.lift = 0; p.dir = 0;
+  p.vy = 6 + 4 * st; p.vz = 15 + 24 * st;                  // faster flicks go further
+  p.vx = tan * GFH / (F_PX * p.Z) * p.vz;                  // along your flick, as it looks on screen
+  game.phase = 'flying'; tossHud('throw');
+}
+function tossLand(sh, p){                                  // first touch down: in the ring or not
+  p.game = 'landed';
+  var T = game.T, dx = (p.X - T.X) / T.rx, dz = (p.Z - T.Z) / T.rz, hit = dx * dx + dz * dz <= 1;
+  game.last = {X: p.X, Z: p.Z, hit: hit};
+  if (hit) {
+    game.streak++; game.flash = t; game.moveAt = t + 0.7;
+    if (game.streak > tossBest) { tossBest = game.streak; try { localStorage.setItem('brief-toss-best', tossBest); } catch (e) {}
+      var onBest = window.LIVING && window.LIVING.onBest; if (onBest) try { onBest(tossBest); } catch (e) {} }   // the page keeps it with your brief
+    if (navigator.vibrate) try { navigator.vibrate([12, 40, 12]); } catch (e) {}
+  } else game.streak = 0;
+  game.wind = tossWind();
+  if (p.Z < nearZ(Math.max(FIELD.x0, Math.min(FIELD.x1, toImg(p.X, p.Z).x))) - 0.3) game.short = true;   // it hops back once it stops
+  else { game.sh = null; game.nextAt = t + 0.9; }
+  game.phase = 'wait';
+  tossHud(hit ? 'hit' : 'miss');
+}
+function tossWind(){ var m = Math.min(3.5, 0.6 + 0.3 * game.streak), w = (rnd() * 2 - 1) * m; return Math.abs(w) < 0.25 ? 0 : Math.round(w * 10) / 10; }
+function tossTarget(){                                     // a new ring somewhere you can see, further and smaller as you go
+  var r = Math.max(1.25, 2.1 - 0.06 * game.streak), zMax = Math.min(64, 46 + 2 * game.streak);
+  var xa = Math.max(FIELD.x0 + 80, -view.ox / view.s), xb = Math.min(FIELD.x1 - 80, (view.cw - view.ox) / view.s), m = (xb - xa) * 0.16;
+  for (var k = 0; k < 30; k++) {
+    var Z = 30 + rnd() * (zMax - 30), x = xa + m + rnd() * (xb - xa - 2 * m), X = (x - CX) * Z / F_PX;
+    if (inField(X, Z)) return {X: X, Z: Z, rx: r, rz: Math.max(1.6 * r, 0.25 * r * Z * F_PX / GFH), at: t};
+  }
+  return {X: 0, Z: 40, rx: r, rz: Math.max(1.6 * r, 0.25 * r * 40 * F_PX / GFH), at: t};
+}
+function tossTick(){
+  if (game.moveAt && t >= game.moveAt) { game.moveAt = 0; game.T = tossTarget(); }
+  if (game.nextAt && t >= game.nextAt && !game.sh) { game.nextAt = 0; tossNext(); }
+}
+function drawRing(){
+  var T = game.T, fade = Math.min(1, (t - T.at) / 0.4), f = (t - game.flash) / 0.7, sc = 1, col = [1, 1, 1];
+  var a = fade * (0.82 + 0.12 * Math.sin(t * 3));
+  if (f >= 0 && f < 1) { col = [1, 0.84, 0.36]; sc = 1 + 0.3 * f; a = 0.95 * (1 - 0.7 * f); }   // a hit: the ring flares gold
+  var xi = CX + F_PX * T.X / T.Z, yi = GH + GFH / T.Z;
+  var rx = F_PX * T.rx / T.Z * view.s * sc, ry = (GFH / Math.max(1, T.Z - T.rz) - GFH / (T.Z + T.rz)) / 2 * view.s * sc;
+  var cx = xi * view.s + view.ox, cy = view.ch - (yi * view.s + view.oy), px = view.dpr || 1;
+  var bx = rx * 1.4 + 8, by = ry * 1.9 + 8;
+  gl.useProgram(progRing);
+  gl.bindBuffer(gl.ARRAY_BUFFER, bufTri); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+  gl.enable(gl.SCISSOR_TEST); gl.scissor(Math.floor(cx - bx), Math.floor(cy - by), Math.ceil(2 * bx), Math.ceil(2 * by));
+  gl.uniform2f(RU.uC, cx, cy); gl.uniform2f(RU.uR, rx, ry);
+  gl.uniform1f(RU.uW, Math.min(0.4, Math.max(0.05, 2.4 * px / ry))); gl.uniform1f(RU.uSoft, Math.min(0.3, 1.2 * px / ry));
+  gl.uniform1f(RU.uFill, 0.1); gl.uniform4f(RU.uCol, col[0], col[1], col[2], a);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  gl.disable(gl.SCISSOR_TEST); gl.disable(gl.BLEND);
+}
+function tossHud(ev){
+  var el = document.getElementById('toss'); if (!el || !game) return;
+  var n = el.querySelector('.toss-n'), w = el.querySelector('.toss-wind'), hint = el.querySelector('.toss-hint');
+  n.textContent = game.streak; el.querySelector('.toss-best').textContent = 'Best ' + tossBest;
+  var wd = game.wind;
+  w.textContent = wd ? 'Wind ' + (wd < 0 ? '← ' : '→ ') + Math.abs(wd).toFixed(1) : 'No wind';
+  w.setAttribute('aria-label', wd ? 'Wind ' + Math.abs(wd).toFixed(1) + ' to the ' + (wd < 0 ? 'left' : 'right') : 'No wind');
+  if (ev === 'start') hint.classList.remove('gone');
+  if (ev === 'throw') hint.classList.add('gone');
+  if (ev === 'hit' || ev === 'miss') { n.classList.remove('hit', 'miss'); void n.offsetWidth; n.classList.add(ev); }
+  if (ev === 'hit') {                                      // +1, rising from the ring
+    var T = game.T, r = canvas.getBoundingClientRect(), k = view.cw / (r.width || 1), q = document.createElement('div');
+    q.className = 'toss-pop'; q.textContent = '+1';
+    q.style.left = ((CX + F_PX * T.X / T.Z) * view.s + view.ox) / k + r.left + 'px'; q.style.top = ((GH + GFH / T.Z) * view.s + view.oy) / k + r.top + 'px';
+    el.appendChild(q); setTimeout(function(){ q.remove(); }, 1000);
+  }
+}
+function tossStart(){
+  if (game) return true;
+  if (!ready || !raf || !sheepOn || !view || reduce) return false;
+  game = {streak: 0, wind: 0, sh: null, phase: 'wait', T: null, nextAt: 0, moveAt: 0, flash: -9, short: false, last: null};
+  game.T = tossTarget(); game.wind = Math.round((rnd() * 2 - 1) * 6) / 10; tossNext(); tossHud('start');
+  return true;
+}
+function endToss(){
+  if (!game) return; game = null;
+  flock.forEach(function(o){ var p = o.p; if (!p || !p.game) return;
+    if (p.game === 'thrown' || p.game === 'landed') { p.game = null; return; }
+    if (p.mode === 'held') { if (drag && drag.sh === o) drag = null; fromPose(o, p); }
+    tossLeave(o, p);
+  });
+  document.body.classList.remove('playing');
+}
+
+window.LIVING = {scene: scene, play: function(on){ if (on) return tossStart(); endToss(); return false; },
+  best: function(n){                                       // the best from your other devices; the higher one wins
+    n = Math.floor(+n);
+    if (isFinite(n) && n > tossBest) { tossBest = n; try { localStorage.setItem('brief-toss-best', tossBest); } catch (e) {}
+      var el = document.querySelector('#toss .toss-best'); if (el) el.textContent = 'Best ' + tossBest; }
+    return tossBest; },
+  onBest: null,
+  project: function(X, Y, Z){ if (!view) return null; var k = pxm(Z), r = canvas.getBoundingClientRect(), kk = view.cw / (r.width || 1);   // a point in the field, in CSS px (for tests)
+    return {x: ((CX + X * k) * view.s + view.ox) / kk + r.left, y: ((GH + (HC - Y) * k) * view.s + view.oy) / kk + r.top}; },
+  get toss(){ return game ? {phase: game.phase, streak: game.streak, best: tossBest, wind: game.wind, T: game.T, last: game.last, ball: game.sh ? flock.indexOf(game.sh) : -1} : null; }, get fps(){ return fps; }, get running(){ return !!raf; }, get ready(){ return ready; }, flock: flock,
   get held(){ return drag ? flock.indexOf(drag.sh) : -1; },
   spot: function(i){                                       // where sheep i's middle is on screen, in CSS px (for tests and films)
     if (!view) return null; var ps = pose(flock[i]), c = at(ps, PC[0], PC[1]), r = canvas.getBoundingClientRect(), k = view.cw / (r.width || 1);
@@ -1325,6 +1558,7 @@ window.LIVING = {scene: scene, get fps(){ return fps; }, get running(){ return !
 <h2 class="sr" id="sr">Daily brief</h2>
 <main class="wrap" id="main" role="tabpanel" aria-labelledby="tab-overview"></main>
 <div class="toast" id="toast" role="status" aria-live="polite"><span></span><button type="button">Undo</button></div>
+<div class="toss" id="toss"><div class="toss-top"><div class="toss-n" aria-live="polite">0</div><div class="toss-best">Best 0</div><div class="toss-wind">No wind</div></div><button class="toss-x" type="button" aria-label="Stop playing" title="Stop playing"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button><div class="toss-hint">Flick the sheep into the ring</div></div>
 <div class="sheet-wrap" id="sheet" hidden>
   <div class="sheet-scrim" data-close></div>
   <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t">
@@ -1356,7 +1590,8 @@ const ICONS={
   close:'<path d="M7 7l10 10M17 7L7 17"/>',
   sheep:'<path d="M5 14.5h9a3 3 0 0 0 .5-5.9 3 3 0 0 0-5-1.8 3 3 0 0 0-4.6 2.2A2.75 2.75 0 0 0 5 14.5z"/><ellipse cx="18.4" cy="9.7" rx="2.2" ry="2.7"/><path d="M16.9 7.6l-1.6-.9M7.5 14.5v4M12 14.5v4"/>',
   right:'<path d="M9.5 6.5l5.5 5.5-5.5 5.5"/>',
-  up:'<path d="M12 19V5.5M6.5 11L12 5.5l5.5 5.5"/>'
+  up:'<path d="M12 19V5.5M6.5 11L12 5.5l5.5 5.5"/>',
+  target:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".8"/>'
 };
 const svg=k=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1402,6 +1637,7 @@ let sheetOpen=false,sheetFrom=null;
 const collapsed=(()=>{try{return JSON.parse(localStorage.getItem('brief-collapsed')||'{}')||{}}catch(e){return {}}})();
 const arr=a=>Array.isArray(a)?a:[];
 try{const v=localStorage.getItem('brief-view');if(['overview','calls','inbox','data'].includes(v))state.view=v}catch(e){}
+let calLayout='list';try{const v=localStorage.getItem('brief-cal-layout');if(v==='list'||v==='week')calLayout=v}catch(e){}   // Calls: a list per day, or the week as one grid
 let ready=false,animateNext=false,heroIn=true,lastHTML='',LD={gmail:false,outlook:false,calendar:false,done:false};
 let holds=0,held=false,freshKey=null;          // renders wait while a row folds away or a tab fades out
 const hold=()=>{holds++};
@@ -1445,7 +1681,7 @@ function hero(g,c,today,nowMin,now,nowHM){
   if(parts.length)parts[0].t=parts[0].t.charAt(0).toUpperCase()+parts[0].t.slice(1);
   const s=parts.length?parts.map(p=>p.open?`<button class="sum-link" data-open="needs">${esc(p.t)}</button>`:esc(p.t)).join(' · ')
     :esc(ready?'Your brief fills in after the morning refresh':'Loading your day…');
-  return `<header class="hero-h">${viewBtn()}<div class="eyebrow">${esc(fLong.format(now))} · Week ${isoWeek(today)}</div>
+  return `<header class="hero-h">${viewBtn()}<button class="pbtn" type="button" aria-label="Play sheep toss" title="Play sheep toss">${svg('target')}</button><div class="eyebrow">${esc(fLong.format(now))} · Week ${isoWeek(today)}</div>
     <time class="clock" role="button" tabindex="0" aria-pressed="${viewing}" title="${viewing?'Back to the brief':'Show the view'}" datetime="${esc(today)}T${esc(nowHM)}">${esc(nowHM)}</time>
     <h1>${greet}</h1><p class="summary">${s}</p>${updatedLine(now)}</header>`;
 }
@@ -1559,6 +1795,38 @@ function weekSection(c,today){
   const days=laterDays(c,today);
   const body=days.length?days.map((d,i)=>`<div class="day-h${i?'':' first'}">${esc(d.label||d.date)}</div><div class="card">${d.events.map(e=>callRow(e,false)).join('')}</div>`).join(''):empty('Nothing else through Sunday.');
   return sec('Later this week','',body);
+}
+const calBar=()=>`<div class="cal-bar"><div class="seg" role="group" aria-label="Show calls as">${[['list','List'],['week','Week']].map(([v,t])=>`<button type="button" data-cal="${v}" aria-pressed="${calLayout===v}">${t}</button>`).join('')}</div></div>`;
+function weekDates(today){const t=new Date(today+'T12:00:00Z'),back=(t.getUTCDay()+6)%7;
+  return Array.from({length:7},(_,i)=>{const d=new Date(t);d.setUTCDate(t.getUTCDate()-back+i);return d.toISOString().slice(0,10)})}
+function weekGrid(c,today,nowMin){
+  let body;
+  if(!LD.calendar)body=skelRows(3);
+  else if(!c)body=empty('Your calls appear here after the morning refresh.');
+  else{
+    const dates=weekDates(today),byDate={};(c.days||[]).forEach(d=>{if(d&&d.date)byDate[d.date]=arr(d.events)});
+    const days=dates.map(ds=>arr(byDate[ds]).map(e=>{const s=toMin(e.start);if(s==null)return null;let en=toMin(e.end);if(en==null||en<=s)en=s+30;return {e,s,en}}).filter(Boolean));
+    const all=days.flat();
+    const H0=Math.min(8,...all.map(o=>Math.floor(o.s/60))),H1=Math.max(18,...all.map(o=>Math.ceil(o.en/60)));
+    const hh=48,px=m=>Math.round((m-H0*60)*hh/60);                       // 48px an hour
+    const lanes=evs=>{const a=evs.slice().sort((x,y)=>x.s-y.s||y.en-x.en);let run=[],ends=[],far=-1;   // side by side where they overlap
+      const flush=()=>{run.forEach(o=>o.of=ends.length);run=[];ends=[]};
+      for(const o of a){if(run.length&&o.s>=far){flush();far=-1}let l=ends.findIndex(t=>t<=o.s);if(l<0){l=ends.length;ends.push(o.en)}else ends[l]=o.en;o.lane=l;run.push(o);far=Math.max(far,o.en)}
+      flush();return a};
+    const head=dates.map(ds=>`<div class="wk-dh${ds===today?' today':ds<today?' past':''}">${esc(fWk.format(new Date(ds+'T12:00:00Z')))}<b>${+ds.slice(8,10)}</b></div>`).join('');
+    const gut=Array.from({length:H1-H0},(_,i)=>`<span style="top:${i*hh}px">${String(H0+i).padStart(2,'0')}:00</span>`).join('');
+    const cols=dates.map((ds,i)=>{
+      const isToday=ds===today;
+      const evs=lanes(days[i]).map(o=>{const {e}=o,past=isToday&&o.en<=nowMin,now=isToday&&o.s<=nowMin&&o.en>nowMin;
+        const top=px(o.s),h=Math.max(20,px(o.en)-top-2),w=100/o.of;
+        const L=Math.max(1,Math.floor((h-6)/14)),tl=L>=5?3:Math.min(L,2);   // the title first; time and who fill whole lines below it
+        const when=`${e.start}${e.end?'–'+e.end:''}`,tip=[e.title||'Untitled',when,e.who].filter(Boolean).join(' · ');
+        return `<div class="wk-ev${e.tentative?' tent':''}${past?' past':''}${now?' now':''}" style="top:${top}px;height:${h}px;left:calc(${(o.lane*w).toFixed(3)}% + 2px);width:calc(${w.toFixed(3)}% - 4px)" title="${esc(tip)}"><div class="wk-in" style="max-height:${L*14}px"><b${tl===1?' class="one"':` style="-webkit-line-clamp:${tl}"`}>${esc(e.title||'Untitled')}</b><span>${esc(when)}</span>${e.who?`<span>${esc(e.who)}</span>`:''}</div></div>`}).join('');
+      const line=isToday&&nowMin>=H0*60&&nowMin<=H1*60?`<div class="wk-now" style="top:${px(nowMin)}px" aria-label="Now"></div>`:'';
+      return `<div class="wk-col${isToday?' today':ds<today?' past':''}">${evs}${line}</div>`}).join('');
+    body=`<div class="card wk"><div class="wk-body" style="--h:${(H1-H0)*hh}px;--hh:${hh}px"><div><div class="wk-corner"></div><div class="wk-gut">${gut}</div></div><div class="wk-scroll"><div class="wk-grid">${head}${cols}</div></div></div></div>`;
+  }
+  return sec('This week',stamp(c,'Updated'),body);
 }
 
 /* Sign-offs: ticked emails are kept in brief/done (your page's own database), so they stay done on every device.
@@ -1678,13 +1946,20 @@ function render(){
   else{
     const L=(layouts[state.view]||layouts.overview).map(col=>col.filter(k=>IB[k]!==null)).filter(col=>col.length);
     html+=`<div class="top">${nextWidget(c,today,nowMin)}${stats(g,c,today,nowMin)}</div>`;
-    const cols=L.map(col=>col.map(k=>S[k]()).join(''));
-    html+=L.length>1?`<div class="cols">${cols.map(x=>`<div>${x}</div>`).join('')}</div>`:cols[0];
+    if(state.view==='calls')html+=calBar();
+    if(state.view==='calls'&&calLayout==='week')html+=weekGrid(c,today,nowMin);
+    else{
+      const cols=L.map(col=>col.map(k=>S[k]()).join(''));
+      html+=L.length>1?`<div class="cols">${cols.map(x=>`<div>${x}</div>`).join('')}</div>`:cols[0];
+    }
   }
   html+=`<p class="foot">${state.demo?'Example data. Set it up in Claude to see your own.':'Refreshes automatically'}</p>`;
   if(html!==lastHTML){
     main.classList.toggle('anim',animateNext);main.classList.toggle('hero-in',animateNext&&heroIn);
+    const ws=main.querySelector('.wk-scroll'),wsl=ws?ws.scrollLeft:null;   // a narrow screen keeps its place in the week
     main.innerHTML=html;lastHTML=html;
+    const ws2=main.querySelector('.wk-scroll');
+    if(ws2){if(wsl!=null)ws2.scrollLeft=wsl;else{const t=ws2.querySelector('.wk-dh.today');if(t)ws2.scrollLeft=t.offsetLeft}}
     if(animateNext){let i=0;main.querySelectorAll((heroIn?'.hero-h,':'')+'.card,.sec-h,.day-h,.foot').forEach(el=>{el.style.animationDelay=Math.min(i++,10)*36+'ms'})}
     animateNext=false;heroIn=true;
     main.querySelectorAll('[data-pct]').forEach(el=>{el.style.width=el.dataset.pct+'%'});
@@ -1722,16 +1997,17 @@ function learningCard(){
 }
 function dataView(){
   const shortUrl=(k,v)=>typeof v==='string'&&/^https?:/.test(v)&&v.length>64?v.slice(0,60)+'…':v;
-  const cards=['outlook','gmail','calendar','done','feedback'].map(k=>{
-    const d=state[k];const loaded=LD[k];
-    const written=d&&(k==='done'||k==='feedback')&&d.updatedAt?stamp({generatedAt:d.updatedAt},'Written'):d?stamp(d,'Written'):'';
+  const keys=['outlook','gmail','calendar','done','feedback'].concat(state.game?['game']:[]);   // brief/game: your best in the game, once there is one
+  const cards=keys.map(k=>{
+    const d=state[k];const loaded=k==='game'||LD[k];
+    const written=d&&(k==='done'||k==='feedback')&&d.updatedAt?stamp({generatedAt:d.updatedAt},'Written'):d&&k==='game'?stamp({generatedAt:d.at},'Written'):d?stamp(d,'Written'):'';
     const head=`<div class="dv-h"><code>brief/${k}</code>${written}${d?`<button class="btn dv-copy" data-k="${k}">Copy</button>`:''}</div>`;
     const body=!loaded?'<div class="dv-empty"><span class="skel w80"></span><span class="skel w60"></span></div>'
       :d?`<pre class="dv-json">${hlJSON(JSON.stringify(d,shortUrl,2))}</pre>`
       :`<div class="dv-empty">${k==='done'?'Empty until you tick something off.':k==='feedback'?'Empty until you move an email.':'Empty until the next morning refresh writes it.'}</div>`;
     return `<div class="card">${head}${body}</div>`;
   }).join('');
-  return sec('Learning','<span class="stamp">from the emails you move</span>',learningCard())+sec('Database',`<span class="stamp">collection brief · 5 entries</span>`,`<div class="dv">${cards}</div>`);
+  return sec('Learning','<span class="stamp">from the emails you move</span>',learningCard())+sec('Database',`<span class="stamp">collection brief · ${keys.length} entries</span>`,`<div class="dv">${cards}</div>`);
 }
 /* Needs-you sheet: everything waiting on you, from both inboxes, with a way into each email */
 const sheet=document.getElementById('sheet'),sheetB=document.getElementById('sheet-b'),sheetT=document.getElementById('sheet-t');
@@ -1860,7 +2136,7 @@ function moveTo(btn){
   setTimeout(()=>{fold(row).then(()=>{freshKey=k;release()})},280);
 }
 function rowClick(e){                                           // true when the tap was about moving an email
-  const sg=e.target.closest('.seg button');if(sg){moveTo(sg);return true}
+  const sg=e.target.closest('.row .seg button');if(sg){moveTo(sg);return true}
   const row=e.target.closest('.row.mv');if(!row||e.target.closest('a,button,.fb'))return !!(row&&e.target.closest('.fb'));
   toggleFb(row);return true;
 }
@@ -1901,6 +2177,8 @@ sheet.addEventListener('keydown',e=>{
   panel.addEventListener('touchend',end);panel.addEventListener('touchcancel',end);
 })();
 main.addEventListener('click',e=>{
+  const cl=e.target.closest('[data-cal]');
+  if(cl){if(cl.dataset.cal!==calLayout){calLayout=cl.dataset.cal;try{localStorage.setItem('brief-cal-layout',calLayout)}catch(err){}lastHTML='';render()}return}
   const tk=e.target.closest('.tick');if(tk){toggleDone(tk);return}
   if(rowClick(e))return;
   const o=e.target.closest('[data-open="needs"]');if(o){openSheet(o);return}
@@ -1910,7 +2188,14 @@ main.addEventListener('click',e=>{
     collapsed[k]=cl;try{localStorage.setItem('brief-collapsed',JSON.stringify(collapsed))}catch(err){}
     sec.classList.toggle('closed',cl);t.setAttribute('aria-expanded',String(!cl));lastHTML='';}
 });
-function setViewing(v){viewing=v;document.body.classList.toggle('viewing',v);const c=main.querySelector('.clock');if(c){c.setAttribute('aria-pressed',String(v));c.title=v?'Back to the brief':'Show the view'}
+function setPlaying(on){                                          // sheep toss: in the view, behind the target button
+  if(on&&!(window.LIVING&&LIVING.play(true)))return;
+  if(!on&&window.LIVING)LIVING.play(false);
+  document.body.classList.toggle('playing',on);
+}
+main.addEventListener('click',e=>{if(e.target.closest('.pbtn'))setPlaying(true)});
+document.querySelector('#toss .toss-x').addEventListener('click',()=>setPlaying(false));
+function setViewing(v){if(!v&&document.body.classList.contains('playing'))setPlaying(false);viewing=v;document.body.classList.toggle('viewing',v);const c=main.querySelector('.clock');if(c){c.setAttribute('aria-pressed',String(v));c.title=v?'Back to the brief':'Show the view'}
   const b=main.querySelector('.vbtn'),l=v?'Back to the brief':'Show the view';if(b){b.setAttribute('aria-pressed',String(v));b.setAttribute('aria-label',l);b.title=l;b.innerHTML=svg(v?'close':VIEW_ICON)}}   // in place, so keyboard focus stays on it
 main.addEventListener('click',e=>{if(e.target.closest('.clock,.vbtn'))setViewing(!viewing)});
 main.addEventListener('click',e=>{   // the update note: copy what to ask Claude, or hide it until the next version
@@ -1920,7 +2205,7 @@ main.addEventListener('click',e=>{   // the update note: copy what to ask Claude
   if(e.target.closest('.upd-x')){updSeen=String((state.calendar||{}).latest||'');try{localStorage.setItem('brief-update-seen',updSeen)}catch(err){}lastHTML='';render()}
 });
 main.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.clock')){e.preventDefault();setViewing(!viewing)}});
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(sheetOpen){closeSheet();return}if(viewing)setViewing(false)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(document.body.classList.contains('playing')){setPlaying(false);return}if(sheetOpen){closeSheet();return}if(viewing)setViewing(false)});
 function lcTip(col){
   main.querySelectorAll('.lc-tip').forEach(t=>t.remove());main.querySelectorAll('.lc-col.tip').forEach(c=>c.classList.remove('tip'));
   if(!col||col.classList.contains('pre'))return;
@@ -2045,6 +2330,25 @@ function maybeReady(){
     }
     state.loaded.feedback=true;render();
   },()=>{state.loaded.feedback=true;render()});
+  // your best sheep toss, the same on every device (the task never reads it)
+  if(window.LIVING&&LIVING.best){
+    const gameRef=db.doc('brief/game');let kept=-1,busy=false,again=false;
+    const saveBest=async()=>{
+      if(kept<0)return;                                         // not until the stored best is in, so a lower one never overwrites it
+      if(busy){again=true;return}
+      busy=true;
+      try{do{again=false;const n=LIVING.best();if(n>kept){const g={best:n,at:new Date().toISOString()};await gameRef.set(g);kept=n;state.game=g;if(state.view==='data')render()}}while(again)}
+      catch(e){try{console.warn('Best score not saved:',e&&e.code)}catch(_){}}
+      busy=false;
+    };
+    gameRef.onSnapshot(s=>{
+      if(s.metadata&&s.metadata.fromCache)return;               // wait for the stored one
+      const d=s.exists?s.data():null,n=d&&isFinite(+d.best)?Math.max(0,Math.floor(+d.best)):0;
+      kept=n;state.game=d&&n?d:null;if(state.view==='data')render();   // the Data tab lists it
+      if(LIVING.best(n)>n)saveBest();                           // a best set on this device first goes up
+    },()=>{});
+    LIVING.onBest=saveBest;
+  }
 })();
 </script>
 </body>

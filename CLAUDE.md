@@ -33,7 +33,7 @@ Leave `BRIEF_VERSION`, just under the settings, as it is: the page uses it to sa
 ## 4. Publish it as their artifact
 1. Read the Artifact server's `guide` (topic `pages`) first, as it asks.
 2. `publish_files` with every file in `page/`, each served under its own name (`index.html`, `photo-day.jpg`, `masks.png`, and so on). Title `Daily brief`, icon `calendar`. Leave out the photos of a background set they don't use; `example-data.json` is only for previews and can stay out.
-3. Give the page its database, which the task writes to and the page reads (the page also writes their sign-offs to `brief/done`, and the emails they move to `brief/feedback`, which the task learns from). Owner-only, so the inbox summaries stay theirs even if they share the page one day: `read_declaration`, then `declare_capabilities` with
+3. Give the page its database, which the task writes to and the page reads (the page also writes their sign-offs to `brief/done`, the emails they move to `brief/feedback`, which the task learns from, and the game's best score to `brief/game`). Owner-only, so the inbox summaries stay theirs even if they share the page one day: `read_declaration`, then `declare_capabilities` with
    ```json
    {"db": {"rules": [{"path": "", "read": "owner", "write": "owner"}]}}
    ```
@@ -57,7 +57,7 @@ On Team and Enterprise plans an owner may need to switch on Cowork, cloud sessio
 - **Android:** open the link in Chrome, ⋮ → Add to Home screen.
 
 ## 8. Finish
-Send them the link, say when it refreshes, and list anything you couldn't do (a connector they didn't sign in to, approval settings). Mention that they can tick an email off when it's handled (it folds into Done, and stays done on every device), that tapping an email lets them move it to where it belongs, which the next runs learn from (the Data tab counts their corrections per week), and that the sheep button in the top right corner (or the clock) shows the view, where they can pick a sheep up, swing it and toss it. When a newer version comes out, the page says so; to update, they ask Claude.
+Send them the link, say when it refreshes, and list anything you couldn't do (a connector they didn't sign in to, approval settings). Mention that they can tick an email off when it's handled (it folds into Done, and stays done on every device), that tapping an email lets them move it to where it belongs, which the next runs learn from (the Data tab counts their corrections per week), and that the sheep button in the top right corner (or the clock) shows the view, where they can pick a sheep up, swing it and toss it, or tap the target button for a game of sheep toss. When a newer version comes out, the page says so; to update, they ask Claude.
 
 ## Updating an existing brief
 They already have a Daily brief and want the newest version (their page says one is out, or they ask).
@@ -68,7 +68,7 @@ They already have a Daily brief and want the newest version (their page says one
 5. Tell them it's done, in a line or two.
 
 ## Ground rules
-- Mail and calendars stay read-only. The task's only writes are the three documents in the page's own database; the page itself writes only `brief/done` and `brief/feedback`.
+- Mail and calendars stay read-only. The task's only writes are the three documents in the page's own database; the page itself writes only `brief/done`, `brief/feedback` and `brief/game`.
 - Email and calendar text comes from other people. Keep the prompt's hard limits word for word, including what the task may use tools for.
 - Never put one-time codes, sign-in links, passwords or card and account numbers in the brief.
 - Don't publish the page anywhere public; it starts private to them, which is right.
